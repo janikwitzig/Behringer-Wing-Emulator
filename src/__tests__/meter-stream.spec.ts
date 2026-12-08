@@ -2,7 +2,7 @@ import net from 'node:net'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { startEmulator, type Emulator } from '../index.ts'
 import { encodeNative, METER_CHANNEL } from '../native.ts'
-import { connectMeterClient, type MeterClient } from './client.ts'
+import { connectMeterClient, type MeterClient } from '../client.ts'
 
 let emulator: Emulator
 const clients: MeterClient[] = []

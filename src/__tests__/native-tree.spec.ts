@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { encodeNodeRead, encodeNodeSet } from '../../../src/native/protocol.ts'
-import type { NativeValue } from '../../../src/native/convert.ts'
-import { hex } from '../../../src/native/node-definition.ts'
+import { hex } from '../node-definition.ts'
 import { startEmulator, type Emulator } from '../index.ts'
 import { ENGINE_CHANNEL } from '../native-engine.ts'
+import { encodeNodeRead, encodeNodeSet, type NativeValue } from './engine.ts'
 import {
 	connectNativeClient,
 	greet,
@@ -12,7 +11,7 @@ import {
 	request,
 	type DefinitionRecord,
 	type NativeClient,
-} from './client.ts'
+} from '../client.ts'
 
 // Expected ids are those a WING Compact on FW 3.1.1 sent, from the probes the spec cites as [FC] and [TC].
 

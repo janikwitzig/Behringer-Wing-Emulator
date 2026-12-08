@@ -1,9 +1,9 @@
 import dgram from 'node:dgram'
 import net from 'node:net'
 import osc from 'osc'
-import type { Emulator } from '../index.ts'
-import { ENGINE_CHANNEL } from '../native-engine.ts'
-import { createNativeDecoder, encodeNative } from '../native.ts'
+import type { Emulator } from './index.ts'
+import { ENGINE_CHANNEL } from './native-engine.ts'
+import { createNativeDecoder, encodeNative } from './native.ts'
 
 export interface ReceivedMessage {
 	address: string

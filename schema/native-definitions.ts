@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { hex, NODE_TYPES, READ_ONLY_FLAG, UNITS, type NodeDefinition } from '../src/native/node-definition.ts'
+import { hex, NODE_TYPES, READ_ONLY_FLAG, UNITS, type NodeDefinition } from '../src/node-definition.ts'
 
 export interface NativeDefinition extends NodeDefinition {
 	path: string

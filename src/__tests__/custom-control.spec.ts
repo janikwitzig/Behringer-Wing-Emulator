@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { startEmulator, type Emulator } from '../index.ts'
-import { connectClient, sendApplied, type TestClient } from './client.ts'
+import { connectClient, sendApplied, type TestClient } from '../client.ts'
 
 // Custom Control buttons in a MIDI mode, the route a surface plugin reads presses through. The only console evidence
 // of a press is GitHub issue #19 (U1/1 on a Compact pushed bu/val 127, then 0); the rest follows WRP p.128-131.

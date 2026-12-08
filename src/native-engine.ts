@@ -1,7 +1,7 @@
 import type osc from 'osc'
 import type { Problem } from './log.ts'
-import { encodeDefinition, type NativeDefinition } from '../../schema/native-definitions.ts'
-import { hex } from '../../src/native/node-definition.ts'
+import { encodeDefinition, type NativeDefinition } from '../schema/native-definitions.ts'
+import { hex } from './node-definition.ts'
 import type { NativeTree } from './native-tree.ts'
 
 /**

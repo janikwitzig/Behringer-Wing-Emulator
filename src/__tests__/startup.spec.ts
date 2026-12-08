@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { loadTree } from '../schema-tree.ts'
 import { readStateFile } from '../state.ts'
 import { startEmulator, type Emulator, type StartOptions } from '../index.ts'
-import { connectClient, sendApplied, type TestClient } from './client.ts'
+import { connectClient, sendApplied, type TestClient } from '../client.ts'
 
 let emulator: Emulator | undefined
 let client: TestClient | undefined

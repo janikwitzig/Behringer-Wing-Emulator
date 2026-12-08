@@ -1,4 +1,4 @@
-import { loadNativeSchema, type NativeDefinition, type NativeSchema } from '../../schema/native-definitions.ts'
+import { loadNativeSchema, type NativeDefinition, type NativeSchema } from '../schema/native-definitions.ts'
 import { FADER_MAX, FADER_MIN } from './schema-tree.ts'
 import type { Definition, Value } from './tree.ts'
 

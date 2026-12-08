@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import readline from 'node:readline'
 import { MODELS, readStateFile, startEmulator, type Emulator } from './src/index.ts'
 import { complete } from './src/repl/complete.ts'

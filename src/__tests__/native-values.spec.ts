@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { startEmulator, type Emulator } from '../index.ts'
-import { connectClient, connectNativeClient, greet, sendApplied, type NativeClient, type TestClient } from './client.ts'
 import {
-	createEngineReader,
-	encodeNodeRead,
-	encodeNodeSet,
-	escape,
-	type EngineMessage,
-} from '../../../src/native/protocol.ts'
+	connectClient,
+	connectNativeClient,
+	greet,
+	sendApplied,
+	type NativeClient,
+	type TestClient,
+} from '../client.ts'
+import { encodeNodeRead, encodeNodeSet, escape, readEngine, type EngineMessage } from './engine.ts'
 
 const ENGINE = 1
 let MUTE_40: number
@@ -44,11 +45,8 @@ async function connect({ silent = false } = {}): Promise<NativeClient> {
 	return client
 }
 
-/** The engine-channel bytes re-framed, since the test client hands them over unframed and unescaped. */
 function messages(client: NativeClient): EngineMessage[] {
-	return createEngineReader().push(
-		Buffer.concat([Buffer.of(0xdf, 0xd0 + ENGINE), Buffer.from(escape([...client.received(ENGINE)]))]),
-	)
+	return readEngine(client.received(ENGINE))
 }
 
 function values(client: NativeClient): { id: number; value: unknown }[] {

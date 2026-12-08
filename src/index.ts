@@ -22,7 +22,7 @@ import { resolveState, type StartupState } from './state.ts'
 import { createSubscription, SUBSCRIBE_ADDRESSES } from './subscription.ts'
 import { decodeMessage, openTransport, peerLabel, samePeer, type Message, type Peer } from './transport.ts'
 import type { Definition, Tree, Value } from './tree.ts'
-import type { NativeDefinition } from '../../schema/native-definitions.ts'
+import type { NativeDefinition } from '../schema/native-definitions.ts'
 import type osc from 'osc'
 import { createValueStore } from './values.ts'
 

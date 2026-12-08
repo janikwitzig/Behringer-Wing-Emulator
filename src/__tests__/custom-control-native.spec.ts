@@ -14,7 +14,7 @@ import {
 	type EngineItem,
 	type NativeClient,
 	type TestClient,
-} from './client.ts'
+} from '../client.ts'
 
 // Native change events for Custom Controls. WRP V3.0.5-1 p.91: an open native connection receives the changes made at
 // the console without a subscription; p.82-85 give the engine channel, its tokens and the definition record. No

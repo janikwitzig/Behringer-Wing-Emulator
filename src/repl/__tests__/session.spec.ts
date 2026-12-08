@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { readStateFile, startEmulator, type Emulator } from '../../index.ts'
-import { connectClient, type TestClient } from '../../__tests__/client.ts'
+import { connectClient, type TestClient } from '../../client.ts'
 import { createSession, type Session } from '../session.ts'
 
 let emulator: Emulator

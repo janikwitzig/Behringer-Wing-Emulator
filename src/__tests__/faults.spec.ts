@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { startEmulator, type Emulator } from '../index.ts'
-import { connectClient, type TestClient } from './client.ts'
+import { connectClient, type TestClient } from '../client.ts'
 
 let emulator: Emulator
 let module: TestClient

@@ -1,4 +1,4 @@
-import { loadSchema, type Definition as SchemaDefinition, type LoadSchemaOptions } from '../../schema/definitions.ts'
+import { loadSchema, type Definition as SchemaDefinition, type LoadSchemaOptions } from '../schema/definitions.ts'
 import { treeFromRecord, type Definition, type NodeEntry, type Tree } from './tree.ts'
 
 /** The dump gives faders no range; the console reports -oo as -144 dB and tops out at +10 dB. */
