@@ -1,20 +1,34 @@
 # WING Emulator
 
-A stand-in WING for testing the module, and the WING Custom Control surface plugin, on localhost without a console. It answers OSC on UDP like a console and serves meters over the WING native protocol. It is not part of the Companion package.
+A stand-in Behringer WING console on localhost, for testing software that talks to a WING without the console: the [Companion module](https://github.com/bitfocus/companion-module-behringer-wing), a WING Custom Control surface plugin, or a script. It answers OSC on UDP like a console and serves meters and the audio engine channel over the WING native protocol on TCP. Its parameter tree comes from the definitions in [`schema/`](schema/README.md).
+
+## Install
+
+The package is not on npm. Add it as a git dependency:
+
+```sh
+yarn add behringer-wing-emulator@git+https://github.com/janikwitzig/Behringer-Wing-Emulator.git
+```
+
+Installing builds it: Yarn runs the `prepack` script, which compiles to `dist/` with `tsc` and copies the schema data next to the output. It needs Node.js 26.
 
 ## Start
 
 ```sh
-yarn emulator [--model full|rack|compact] [--state <file>] [--host <ip>] [--port <n>] [--native-port <n>]
+yarn wing-emulator [--model full|rack|compact] [--state <file>] [--host <ip>] [--port <n>] [--native-port <n>]
 ```
+
+In a checkout of this repository, `yarn emulator` runs the same from source.
 
 | Flag                | Default     | Effect                                                                            |
 | ------------------- | ----------- | --------------------------------------------------------------------------------- |
 | `--model <name>`    | `compact`   | Changes only the identity in the `/?` reply                                       |
 | `--state <file>`    | none        | A JSON state file (path → value, as `get` shows it) laid over the baseline values |
 | `--host <ip>`       | `127.0.0.1` | The bind address for every socket. `0.0.0.0` lets the LAN reach the Emulator      |
-| `--port <n>`        | `2223`      | The OSC port. The module's Console Port setting must match                        |
-| `--native-port <n>` | `2222`      | The native protocol's TCP port, which serves meters                               |
+| `--port <n>`        | `2223`      | The OSC port. A client's console port setting must match                          |
+| `--native-port <n>` | `2222`      | The native protocol's TCP port                                                    |
+
+The Emulator then reads REPL commands from the terminal.
 
 ## REPL commands
 
@@ -103,10 +117,11 @@ Levels and keys start at silence (-128 dB), the other words at 0. In the live pr
 
 ## Native events
 
-The native port also serves part of the audio engine channel (`df d1`, pp. 82–85, p.91), enough for a client to find a Custom Control's `val` and follow its presses without an OSC Subscription:
+The native port also serves the audio engine channel (`df d1`, pp. 82–85, p.91):
 
 - Every open native connection gets each change made at the console (`set`, `press`, `release`, `tap`, `turn`, `edit`) as `d7 <id32> <value>`, with no subscription. A client's OSC Set is not pushed. Silence and a restart stop the events; a restart and `meterFault('refuse')` close the connections.
 - Navigation: `da` (root), `db` (up), `40`–`7f` and `d2 <word>` (child by index), `c0`–`cf <name>` (child by name) and `d7 <id32>` (node by id). `dd` answers one definition record per child of the current node (`df <len16> <parent32> <id32> <index16> <name> <long name> <flags16> <type data>`), then `de`.
+- Reads and sets: `dc` answers the value of the current node, or every leaf below it, with `d7 <id32> <value>` records and one `de`; an unknown id answers a bare `de`. A value token sets the node, `d8` toggles an int and `d9 <steps>` steps it. A set reaches the other native clients and the OSC Subscription holder; a `$` twin is read-only and answers its current value to the setter only.
 - The native tree is the one a WING Compact on FW 3.1.1 sent, from `schema/wing-native-3.1.1.jsonl`: its ids, indexes, long names and ranges. A block with a model (`mdl`, or a user button's `mode`) lists the slots of its current model. A slot keeps its id across models; a slot the capture never saw on that block gets an FNV-1a id of its own, as does a path outside the capture.
 - A change of `mdl` sends the new model and then the value of every slot of the new model, float slots first; nothing says which slots went away. An input's `in/set/$g` and `$vph` are gone from `dd` and reads while its `in/conn/grp` is OFF, and come back with the same ids without an event.
 - A path the OSC tree also has shares its value with OSC. A path only the native tree has, such as a model slot, starts at its minimum, first enum item or empty string, and only native clients see it.
@@ -114,11 +129,52 @@ The native port also serves part of the audio engine channel (`df d1`, pp. 82–
 
 In the live print, engine traffic shows as `native:select`, `native:define`, `native:token` and `native:event`.
 
-## Tests
+## Library
 
-Tests start an Emulator with `startEmulator()` from `emulator/src/index.ts`, which picks free ports. Besides the calls the REPL uses, it has `setMeter(strip, index, dB or words)`, `meterNoise(on)`, `press(control)`, `release(control)`, `tap(control)`, `turn(control, delta)`, `status().nativeClients` and these test-only faults:
+| Import                                  | Gives                                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------------------- |
+| `behringer-wing-emulator`               | `startEmulator()`, `readStateFile()`, `MODELS`, `METER_STRIPS` and the types           |
+| `behringer-wing-emulator/native-server` | The native server's timing constants, such as `METER_INTERVAL_MS`                      |
+| `behringer-wing-emulator/client`        | Test clients: `connectClient()` (OSC), `connectNativeClient()`, `connectMeterClient()` |
+| `behringer-wing-emulator/schema`        | `loadSchema()`, the parameter definitions with the overlay applied                     |
+
+The type declarations import `osc` types; a TypeScript project needs a declaration for the `osc` module, such as [`types/osc.d.ts`](types/osc.d.ts).
+
+`startEmulator()` picks free ports unless the options name them. Besides the calls the REPL uses, the Emulator has `setMeter(strip, index, dB or words)`, `meterNoise(on)`, `press(control)`, `release(control)`, `tap(control)`, `turn(control, delta)`, `status().nativeClients` and these test-only faults:
 
 - `silence(on)`: nothing goes out, meter packets included
 - `restart(ms)`: as well as forgetting the Subscription holder, closes native connections and closes new ones at once until it ends
 - `meterFault('mute')`: connections and requests work, but no meter packet goes out
 - `meterFault('refuse')`: closes native connections and refuses new ones, as a console that is off. `meterFault('none')` lifts either
+
+```ts
+import { startEmulator } from 'behringer-wing-emulator'
+import { connectClient } from 'behringer-wing-emulator/client'
+
+const emulator = await startEmulator()
+const client = await connectClient(emulator.port)
+client.send('/ch/1/mute', { type: 'i', value: 1 })
+await client.close()
+await emulator.stop()
+```
+
+## Known gaps
+
+- Source and output device meters (`a7`, `a8`) are not answered.
+- Node data: `,s ?` is answered only on `/$ctl/lib`, and `,s #` not at all.
+- A client's OSC Set is not pushed to native clients.
+- Behaviour not checked on a console is marked as such in the sections above: Custom Control modes beyond a push-mode press, delay mode changes, node data errors and `val` changes over the native protocol.
+
+## Development
+
+```sh
+yarn install
+yarn typecheck
+yarn lint
+yarn test
+yarn build
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). The parameter definitions derive from [libwing](https://github.com/dannyfiresnake/libwing) (Apache License 2.0); see [`schema/README.md`](schema/README.md#attribution).

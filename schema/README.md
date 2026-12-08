@@ -1,6 +1,6 @@
 # WING parameter definitions
 
-The WING parameter tree as data: every path with its type, range, steps, enum items and read-only flag. No values. The Emulator reads it, and the module schema will read it later. Nothing in `src/` imports it, and it is not part of the module build or the Companion package.
+The WING parameter tree as data: every path with its type, range, steps, enum items and read-only flag. No values. The Emulator reads it, and the package exports `loadSchema()` as `behringer-wing-emulator/schema`.
 
 | File                      | Kept by                                         |
 | ------------------------- | ----------------------------------------------- |
@@ -139,12 +139,12 @@ An optional `ranges` list replaces `min` and `max` on paths the dump defines wit
 }
 ```
 
-Each entry needs a `source` note and accepts `{a..b}` ranges. A bound left out keeps the dump's. A path the dump does not define, or defines without a range, is an error. An entry that rests on an assumption says so in its `source` and has an open check in `docs/console-verification.md`.
+Each entry needs a `source` note and accepts `{a..b}` ranges. A bound left out keeps the dump's. A path the dump does not define, or defines without a range, is an error. An entry that rests on an assumption says so in its `source` and has an open check in the Companion module's `docs/console-verification.md`.
 
 ## Loading
 
 ```ts
-import { loadSchema } from '../schema/definitions.ts'
+import { loadSchema } from 'behringer-wing-emulator/schema'
 
 const { header, definitions } = loadSchema()
 definitions.get('/ch/1/fdr') // { path: '/ch/1/fdr', type: 'fader', unit: 'dB' }
