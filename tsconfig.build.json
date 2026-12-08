@@ -1,0 +1,14 @@
+{
+	"extends": "@companion-module/tools/tsconfig/node26/recommended.json",
+	"include": ["cli.ts", "src/**/*.ts", "schema/definitions.ts", "schema/native-definitions.ts", "types/*.d.ts"],
+	"exclude": ["node_modules/**", "**/__tests__/**"],
+	"compilerOptions": {
+		"rootDir": ".",
+		"outDir": "dist",
+		"declaration": true,
+		"sourceMap": false,
+		"rewriteRelativeImportExtensions": true,
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true
+	}
+}

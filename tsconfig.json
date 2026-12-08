@@ -1,6 +1,7 @@
 {
-	"extends": "../node_modules/@companion-module/tools/tsconfig/node26/recommended.json",
+	"extends": "@companion-module/tools/tsconfig/node26/recommended.json",
 	"include": ["**/*.ts"],
+	"exclude": ["node_modules/**", "dist/**"],
 	"compilerOptions": {
 		"noEmit": true,
 		"allowImportingTsExtensions": true,
