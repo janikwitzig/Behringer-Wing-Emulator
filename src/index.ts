@@ -198,7 +198,7 @@ export async function startEmulator(options: StartOptions = {}): Promise<Emulato
 
 	const nativeArg = (captured: NativeDefinition, definition: Definition, value: Value): osc.MetaArgument => {
 		if (captured.path === SCENES_PATH) return { type: 's', value: sceneNames(value)[0] ?? '' }
-		return captured.type === 'fenum' ? { type: 'f', value: Number(value) } : eventArgs(definition, value)[0]
+		return captured.type === 'fenum' ? { type: 'f', value: Number(value) } : nativeEventArg(definition, value)
 	}
 
 	const pushModelBurst = (path: string, setter: NativeSetter | undefined): void => {
@@ -231,8 +231,8 @@ export async function startEmulator(options: StartOptions = {}): Promise<Emulato
 		const setter = typeof origin === 'object' ? origin.native : undefined
 		const twin = twinPath(path)
 		const twinDefinition = twin && tree.lookup(twin)
-		native.push(path, eventArgs(definition, value)[0], setter)
-		if (twinDefinition) native.push(twin, eventArgs(twinDefinition, value)[0], setter)
+		native.push(path, nativeEventArg(definition, value), setter)
+		if (twinDefinition) native.push(twin, nativeEventArg(twinDefinition, value), setter)
 		pushModelBurst(path, setter)
 		const holder = subscription.holder
 		if (!holder) return
@@ -325,7 +325,10 @@ export async function startEmulator(options: StartOptions = {}): Promise<Emulato
 					if (definition.readOnly) return 'read-only'
 					// Over the native protocol a WING Compact ignored `-1`; the click token toggles instead.
 					if (isToggle(definition, arg)) return 'ignored'
-					const outcome = applySet(definition, fenumItem(nativeTree.lookup(path)!, definition, arg), value)
+					const outcome =
+						definition.type === 'int' && arg.type !== 's'
+							? applyConsoleValue(definition, arg)
+							: applySet(definition, fenumItem(nativeTree.lookup(path)!, definition, arg), value)
 					if (outcome.value === undefined) return outcome.problem
 					if (shared) {
 						values.set(path, outcome.value)
@@ -471,6 +474,12 @@ interface Response {
 	reply?: Message
 	problem?: Problem
 	changed?: string[]
+}
+
+// An OSC int is offset by its minimum, as a WING Compact on FW 3.1.1 showed; the native int is the value its text shows.
+function nativeEventArg(definition: Definition, value: Value): osc.MetaArgument {
+	if (definition.type === 'int') return { type: 'i', value: Number(reported(definition, value)) }
+	return eventArgs(definition, value)[0]
 }
 
 function fenumItem(captured: NativeDefinition, definition: Definition, arg: osc.MetaArgument): osc.MetaArgument {
